@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title> <!-- 页面标题留空 -->
+<style>
+  body {
+    background-color: #ffe4f0;
+    font-family: 'Comic Sans MS', Arial, sans-serif;
+    text-align: center;
+    color: #ff69b4;
+    margin: 0;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  #dialogue {
+    font-size: 1.5em;
+    margin-top: 50px;
+    min-height: 100px;
+  }
+  #hint {
+    font-size: 1em;
+    color: #ff99cc;
+    margin-top: 10px;
+  }
+  .option-btn {
+    background-color: #ffb6c1;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 25px;
+    margin: 8px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .option-btn:hover {
+    transform: scale(1.1);
+    background-color: #ff69b4;
+    color: #fff;
+  }
+  .star {
+    position: absolute;
+    font-size: 20px;
+    animation: fly 1s forwards;
+    pointer-events: none;
+  }
+  @keyframes fly {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-100px) scale(1.5); }
+  }
+  .shake {
+    display: inline-block;
+    animation: shake 0.5s;
+  }
+@keyframes shake {
+    0% { transform: translate(0px,0px); }
+    25% { transform: translate(5px,0px); }
+    50% { transform: translate(-5px,0px); }
+    75% { transform: translate(5px,0px); }
+    100% { transform: translate(0px,0px); }
+  }
+  .shake-long {
+    display: inline-block;
+    animation: shake-long 3s;
+  }
+  @keyframes shake-long {
+    0%,100%{transform:translate(0,0);}
+    10%{transform:translate(5px,0);}
+    20%{transform:translate(-5px,0);}
+    30%{transform:translate(5px,0);}
+    40%{transform:translate(-5px,0);}
+    50%{transform:translate(5px,0);}
+    60%{transform:translate(-5px,0);}
+    70%{transform:translate(5px,0);}
+    80%{transform:translate(-5px,0);}
+    90%{transform:translate(5px,0);}
+  }
+  #returnBtn {
+    display: none;
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 1em;
+    border-radius: 12px;
+    background-color: #ffb6c1;
+    border: none;
+    cursor: pointer;
+  }
+  #returnBtn:hover {
+    background-color: #ff69b4;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+<div id="dialogue"></div>
+<div id="hint"></div>
+<div id="options"></div>
+<button id="returnBtn" onclick="startGame()">返回</button>
+
+<script>
+let dialogue = document.getElementById('dialogue');
+let hint = document.getElementById('hint');
+let options = document.getElementById('options');
+
+function typeText(text, callback, specialEffect=null) {
+  dialogue.innerHTML = '';
+  let i = 0;
+  function step() {
+    if(i < text.length){
+      let span = document.createElement('span');
+      span.textContent = text[i];
+      if(specialEffect==='lastShake' && i===text.length-1){
+        span.className = 'shake-long';
+      }
+      dialogue.appendChild(span);
+      i++;
+      setTimeout(step, 100);
+    } else if(callback){
+      callback();
+    }
+  }
+  step();
+}
+
+function createStar(x, y){
+  const star = document.createElement('div');
+  star.className = 'star';
+  star.style.left = (x - 10) + 'px';
+  star.style.top = (y - 10) + 'px';
+  star.innerHTML = '⭐';
+  document.body.appendChild(star);
+  setTimeout(()=>star.remove(), 1000);
+}
+// 开始游戏
+function startGame(){
+  document.getElementById('returnBtn').style.display = 'none';
+  hint.textContent = '打算做些什么？';
+  options.innerHTML = '';
+  typeText('早上好哦！今天你过得还好吗？', firstOptions);
+}
+
+// 第一组选项
+function firstOptions(){
+  options.innerHTML = '';
+  addOption('早上好，我过得很好哦。', firstChoice1);
+  addOption('喜欢你！', firstChoice2);
+}
+
+// 添加按钮
+function addOption(text, callback){
+  let btn = document.createElement('button');
+  btn.className = 'option-btn';
+  btn.textContent = text;
+  btn.onclick = callback;
+  options.appendChild(btn);
+}
+
+// 第一选项的结果
+function firstChoice1(){
+  options.innerHTML = '';
+  typeText('过得开心就好呀！今天的行程也辛苦你了！', ()=>{
+    // 星星出现
+    createStar(window.innerWidth/2, window.innerHeight/2);
+    setTimeout(()=>document.getElementById('returnBtn').style.display='inline-block', 500);
+  });
+}
+
+// 第二选项的结果
+function firstChoice2(){
+  options.innerHTML = '';
+  typeText('欸？！', ()=>{
+    dialogue.className = 'shake-long';
+    setTimeout(()=>{
+      dialogue.className = '';
+      secondOptions();
+    }, 3000);
+  });
+}
+
+// 第二组选项
+function secondOptions(){
+  options.innerHTML = '';
+  addOption('随口说说的www', secondChoice1);
+  addOption('是的哦，喜欢你。', secondChoice2);
+}
+
+// 第二选项分支结果
+function secondChoice1(){
+  options.innerHTML = '';
+  typeText('💢真是的，太轻浮了！', ()=>{
+    dialogue.innerHTML = dialogue.textContent.slice(0,-1) + '<span class="shake">!</span>';
+    setTimeout(()=>document.getElementById('returnBtn').style.display='inline-block', 500);
+  });
+}
+
+function secondChoice2(){
+  options.innerHTML = '';
+  typeText('我也最最最最喜欢你啦！', ()=>{
+    setTimeout(()=>document.getElementById('returnBtn').style.display='inline-block', 500);
+  });
+}
+
+// 初始化
+startGame();
+</script>
+
+</body>
+</html>
